@@ -57,7 +57,7 @@ export default async function RootLayout({
   ]);
 
   return (
-    <html lang={site.lang} suppressHydrationWarning data-scroll-behavior="smooth" className={`${jetbrainsMono.variable} ${pretendard.variable}`}>
+    <html lang={site.lang} suppressHydrationWarning className={`${jetbrainsMono.variable} ${pretendard.variable}`}>
       <body className="scenic-glow min-h-screen">
         <ThemeProvider>
           <Header categories={categories} posts={posts} title={site.shortTitle} />
