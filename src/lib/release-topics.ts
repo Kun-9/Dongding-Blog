@@ -565,6 +565,7 @@ export async function discardTopic(
   }
 
   await save(id, {
+    // 이유를 안 적어도 "" 로 둔다. 진행 중 주제는 dropped_reason 이 null 인 것으로 거른다.
     dropped_reason: reason,
     discarded_at: new Date().toISOString(),
     notes: "",
@@ -580,7 +581,7 @@ export async function discardTopic(
   if (own.length) {
     const { data, error } = await db
       .from("release_candidates")
-      .update({ status: "skipped", note: `버린 주제 '${topic.title}': ${reason}` })
+      .update({ status: "skipped", note: `버린 주제 '${topic.title}'${reason ? `: ${reason}` : ""}` })
       .in("id", own)
       .eq("status", "queued")
       .select("id");

@@ -54,7 +54,7 @@ const PatchSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("discard"),
     id: z.number().int(),
-    reason: z.string().trim().min(1, "버리는 이유를 적어 주세요").max(300),
+    reason: z.string().trim().max(300).default(""),
   }),
   z.object({
     action: z.literal("ai"),

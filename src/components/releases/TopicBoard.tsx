@@ -143,7 +143,7 @@ export function TopicBoard({ topics, onTopicsChange, candidates, onQueued, onSki
     );
     onQueued(topic.candidates.map((c) => c.id));
     // 메모는 서버(discardTopic)가 붙인 것과 같은 꼴.
-    if (skipped?.length) onSkipped(skipped, `버린 주제 '${topic.title}': ${topic.droppedReason}`);
+    if (skipped?.length) onSkipped(skipped, `버린 주제 '${topic.title}'${topic.droppedReason ? `: ${topic.droppedReason}` : ""}`);
   }
 
   const toggleFold = (key: string) =>
@@ -1130,7 +1130,6 @@ function TopicItem({
         title={`'${topic.title}' 주제를 버릴까요?`}
         description="되돌릴 수 없습니다. 잠시 멈추려는 것이라면 접기를 쓰세요."
         confirmLabel="버리기"
-        confirmDisabled={!reason.trim()}
         busy={busy}
         error={dialog === "discard" ? error : null}
         onClose={() => setDialog(null)}
@@ -1155,7 +1154,7 @@ function TopicItem({
             <ul className="m-0 list-disc space-y-0.5 pl-4 text-[12.5px] leading-[1.55] text-ink-soft">
               <li>제목과 한 줄 설명</li>
               {history.length > 0 && <li>진행 기록 {history.length}단계</li>}
-              <li>버린 이유와 날짜</li>
+              <li>버린 날짜와 이유(적었다면)</li>
             </ul>
           </div>
         </div>
@@ -1165,7 +1164,7 @@ function TopicItem({
             붙입니다. 다른 주제에도 묶인 글감은 그대로 둡니다.
           </p>
         )}
-        <Field label="버리는 이유">
+        <Field label="버리는 이유 (선택)">
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
