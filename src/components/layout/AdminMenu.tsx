@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * AdminMenu — 로그인했을 때만 헤더에 뜨는 계정 드롭다운(좁은 화면은 AdminSheet).
+ * AdminMenu — 로그인했을 때 헤더에 뜨는 계정 드롭다운(좁은 화면은 AdminSheet).
+ * 로그아웃 상태면 로그인 링크를 띄운다.
  * 로그인 여부는 클라이언트에서 확인하므로(`useAuthEmail`) ISR 캐시를 오염시키지
  * 않는다. 여기 링크가 보인다고 권한이 생기는 건 아니고, 실제 차단은 서버가 한다.
  */
@@ -9,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/login/actions";
-import { useAuthEmail } from "@/lib/hooks";
+import { useAuthState } from "@/lib/hooks";
 
 const ITEMS = [
   { href: "/studio", label: "새 글" },
@@ -21,7 +22,7 @@ const ITEMS = [
 ];
 
 export function AdminMenu() {
-  const email = useAuthEmail();
+  const email = useAuthState();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -42,7 +43,17 @@ export function AdminMenu() {
     };
   }, [open]);
 
-  if (email === null) return null;
+  if (email === undefined) return null;
+  if (email === null) {
+    return (
+      <Link
+        href="/login"
+        className="ml-1.5 inline-flex shrink-0 items-center rounded-full border border-border-token px-3 py-[5px] font-sans text-[12.5px] font-medium tracking-[-0.005em] text-ink-muted no-underline transition-colors hover:text-ink max-[760px]:hidden"
+      >
+        로그인
+      </Link>
+    );
+  }
 
   const handle = email.split("@")[0] || "계정";
   // trailingSlash: true 라서 pathname 은 "/admin/stats/" 로 들어온다.
@@ -112,9 +123,20 @@ export function AdminMenu() {
  * 메뉴를 여는 곳이 하나여야 찾는다.
  */
 export function AdminSheet({ onNavigate }: { onNavigate: () => void }) {
-  const email = useAuthEmail();
+  const email = useAuthState();
   const pathname = usePathname();
-  if (email === null) return null;
+  if (email === undefined) return null;
+  if (email === null) {
+    return (
+      <Link
+        href="/login"
+        onClick={onNavigate}
+        className="block border-t border-border-token px-0.5 py-[13px] font-sans text-[15.5px] font-medium tracking-[-0.015em] text-ink-muted no-underline"
+      >
+        로그인
+      </Link>
+    );
+  }
   const here = pathname?.replace(/\/$/, "") || "/";
 
   return (

@@ -50,9 +50,10 @@ export default async function proxy(req: NextRequest) {
     return NextResponse.redirect(to);
   }
 
-  if (path === "/login" && user) {
+  // trailingSlash: true 라 "/login/" 으로 들어온다.
+  if ((path === "/login" || path === "/login/") && user) {
     const to = req.nextUrl.clone();
-    to.pathname = "/studio";
+    to.pathname = "/";
     to.search = "";
     return NextResponse.redirect(to);
   }
