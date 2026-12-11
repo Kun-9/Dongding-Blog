@@ -1,7 +1,7 @@
 /**
  * Proxy (Next 16 에서 middleware 가 개명된 것).
  *
- * 두 가지만 한다.
+ * 루트에서는 BeeO 로그인 복귀와 블로그 정본 주소로의 이동을 처리한다.
  *  1. Supabase 세션 쿠키 갱신 — 서버 컴포넌트는 쿠키를 못 쓰므로 여기서 굴린다.
  *  2. 편집 화면에 대한 낙관적 리다이렉트.
  *
@@ -15,6 +15,25 @@ import { createServerClient } from "@supabase/ssr";
 const PROTECTED = ["/studio", "/admin", "/settings", "/manage", "/drafts", "/preview"];
 
 export default async function proxy(req: NextRequest) {
+  const { hostname, pathname, searchParams } = req.nextUrl;
+  if (pathname === "/" && (hostname === "dongding.dev" || hostname === "blog.dongding.dev")) {
+    const issue = searchParams.get("error_code");
+    const stateExpired = issue === "flow_state_expired" || issue === "flow_state_not_found" ||
+      (issue === "bad_oauth_state" && /^OAuth state has expired\.?$/i.test(searchParams.get("error_description") ?? ""));
+    if (stateExpired && req.cookies.get("bo_oauth_return")?.value === "1") {
+      // 원래 URL의 쿼리와 프래그먼트는 복사하지 않는다.
+      const response = NextResponse.redirect("https://bo.dongding.dev/auth/callback?error_code=flow_state_expired#_", 303);
+      response.headers.set("Cache-Control", "private, no-store");
+      return response;
+    }
+    if (hostname === "dongding.dev") {
+      const canonical = req.nextUrl.clone();
+      canonical.hostname = "blog.dongding.dev";
+      const response = NextResponse.redirect(canonical, issue ? 307 : 308);
+      if (issue) response.headers.set("Cache-Control", "private, no-store");
+      return response;
+    }
+  }
   const res = NextResponse.next({ request: req });
 
   const supabase = createServerClient(

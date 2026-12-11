@@ -32,7 +32,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        source: "/:path*",
+        // 루트는 BeeO 로그인 만료를 먼저 처리하도록 proxy.ts에 맡긴다.
+        source: "/:path+",
         has: [{ type: "host", value: "dongding.dev" }],
         destination: "https://blog.dongding.dev/:path*",
         permanent: true,
